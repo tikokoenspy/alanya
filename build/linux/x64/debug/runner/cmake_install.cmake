@@ -1,8 +1,8 @@
-# Install script for directory: /home/mombo/Alanya/alanaya/linux/runner
+# Install script for directory: /home/mombo/alanaya/linux/runner
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "/home/mombo/Alanya/alanaya/build/linux/x64/debug/bundle")
+  set(CMAKE_INSTALL_PREFIX "/home/mombo/alanaya/build/linux/x64/debug/bundle")
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 

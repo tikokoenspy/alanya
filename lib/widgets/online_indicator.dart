@@ -1,7 +1,11 @@
+//---> PATH: lib/widgets/online_indicator.dart
+// [REMPLACEZ L'INTÉGRALITÉ DE CE FICHIER]
+
 import 'package:flutter/material.dart';
 import '../models/user.dart';
 import '../utils/colors.dart';
 
+/// Affiche un indicateur visuel du statut d'un utilisateur (en ligne, absent, etc.).
 class OnlineIndicator extends StatelessWidget {
   final UserStatus status;
   final double size;
@@ -22,9 +26,10 @@ class OnlineIndicator extends StatelessWidget {
       decoration: BoxDecoration(
         color: _getStatusColor(),
         shape: BoxShape.circle,
+        // La bordure utilise la couleur de fond de l'écran pour créer un effet de "découpe".
         border: showBorder
             ? Border.all(
-                color: AppColors.background,
+                color: Theme.of(context).scaffoldBackgroundColor,
                 width: 2,
               )
             : null,
@@ -32,16 +37,17 @@ class OnlineIndicator extends StatelessWidget {
     );
   }
 
+  /// Retourne la couleur correspondante au statut de l'utilisateur.
   Color _getStatusColor() {
     switch (status) {
       case UserStatus.available:
         return AppColors.online;
       case UserStatus.busy:
-        return Colors.red;
+        return AppColors.busy;
       case UserStatus.away:
         return AppColors.away;
       case UserStatus.doNotDisturb:
-        return Colors.red.shade800;
+        return AppColors.busy; // Souvent la même couleur que "occupé"
     }
   }
 }

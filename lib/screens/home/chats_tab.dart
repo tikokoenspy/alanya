@@ -1,219 +1,126 @@
+
 import 'package:flutter/material.dart';
 import '../../models/user.dart';
 import '../../widgets/user_avatar.dart';
-import '../../widgets/online_indicator.dart';
 import '../../utils/colors.dart';
+import '../chat/chat_screen.dart'; // On importe ChatScreen pour la navigation
+
+// Le modèle ChatItem est conservé
+class ChatItem {
+  final User? user; final String? groupName; final String? groupImageUrl; final bool isGroup; final String lastMessage; final DateTime lastMessageTime; final int unreadCount; final String lastMessageSender;
+  ChatItem({ this.user, this.groupName, this.groupImageUrl, this.isGroup = false, required this.lastMessage, required this.lastMessageTime, this.unreadCount = 0, this.lastMessageSender = '' });
+}
 
 class ChatsTab extends StatefulWidget {
   const ChatsTab({super.key});
-
   @override
   State<ChatsTab> createState() => _ChatsTabState();
 }
 
 class _ChatsTabState extends State<ChatsTab> {
-  final List<ChatItem> _chats = [
-    ChatItem(
-      user: User(
-        id: '1',
-        name: 'Sophia Carter',
-        email: 'sophia@example.com',
-        profileImage: 'https://via.placeholder.com/150',
-        isOnline: true,
-        lastSeen: DateTime.now(),
-        status: UserStatus.available,
-      ),
-      lastMessage: 'Hey, how are you?',
-      lastMessageTime: DateTime.now().subtract(const Duration(minutes: 5)),
-      unreadCount: 2,
-    ),
-    ChatItem(
-      user: User(
-        id: '2',
-        name: 'Ethan Bennett',
-        email: 'ethan@example.com',
-        profileImage: 'https://via.placeholder.com/150',
-        isOnline: true,
-        lastSeen: DateTime.now(),
-        status: UserStatus.busy,
-      ),
-      lastMessage: 'I\'ll be there in 10 minutes',
-      lastMessageTime: DateTime.now().subtract(const Duration(minutes: 10)),
-      unreadCount: 0,
-    ),
-    ChatItem(
-      user: User(
-        id: '3',
-        name: 'Olivia Harper',
-        email: 'olivia@example.com',
-        profileImage: 'https://via.placeholder.com/150',
-        isOnline: false,
-        lastSeen: DateTime.now().subtract(const Duration(hours: 2)),
-        status: UserStatus.away,
-      ),
-      lastMessage: 'See you later!',
-      lastMessageTime: DateTime.now().subtract(const Duration(hours: 1)),
-      unreadCount: 0,
-    ),
-    ChatItem(
-      user: User(
-        id: '4',
-        name: 'Liam Foster',
-        email: 'liam@example.com',
-        profileImage: 'https://via.placeholder.com/150',
-        isOnline: true,
-        lastSeen: DateTime.now(),
-        status: UserStatus.available,
-      ),
-      lastMessage: 'Let\'s catch up soon',
-      lastMessageTime: DateTime.now().subtract(const Duration(hours: 3)),
-      unreadCount: 1,
-    ),
-  ];
+  List<ChatItem> _chats = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMockData();
+  }
+  
+  void _loadMockData() {
+    final user1 = User(id: '1', name: 'Sophia Carter', email: '', lastSeen: DateTime.now(), profileImage: 'https://i.pravatar.cc/150?u=a042581f4e29026704d', isOnline: true, status: UserStatus.available);
+    final user2 = User(id: '2', name: 'Ethan Bennett', email: '', lastSeen: DateTime.now(), profileImage: 'https://i.pravatar.cc/150?u=a042581f4e29026704e', isOnline: true, status: UserStatus.busy);
+    final user3 = User(id: '3', name: 'Olivia Harper', email: '', lastSeen: DateTime.now(), profileImage: 'https://i.pravatar.cc/150?u=a042581f4e29026704f', isOnline: false, status: UserStatus.away);
+    final user4 = User(id: '4', name: 'Liam Foster', email: '', lastSeen: DateTime.now(), profileImage: 'https://i.pravatar.cc/150?u=a042581f4e29026704a', isOnline: true, status: UserStatus.available);
+    
+    setState(() {
+      _chats = [
+        ChatItem(isGroup: true, groupName: 'Projet Flutter 🚀', groupImageUrl: 'https://picsum.photos/seed/group1/200', lastMessage: 'J\'ai push la dernière version.', lastMessageTime: DateTime.now().subtract(const Duration(minutes: 2)), unreadCount: 3, lastMessageSender: 'Ethan'),
+        ChatItem(user: user1, lastMessage: 'Hey, how are you?', lastMessageTime: DateTime.now().subtract(const Duration(minutes: 5)), unreadCount: 1),
+        ChatItem(user: user2, lastMessage: 'I\'ll be there in 10 minutes', lastMessageTime: DateTime.now().subtract(const Duration(minutes: 10))),
+        ChatItem(isGroup: true, groupName: 'Design Team', groupImageUrl: 'https://picsum.photos/seed/group2/200', lastMessage: 'Le nouveau mockup est prêt.', lastMessageTime: DateTime.now().subtract(const Duration(hours: 1)), lastMessageSender: 'Olivia'),
+        ChatItem(user: user3, lastMessage: 'See you later!', lastMessageTime: DateTime.now().subtract(const Duration(hours: 2))),
+        ChatItem(user: user4, lastMessage: 'Let\'s catch up soon', lastMessageTime: DateTime.now().subtract(const Duration(hours: 3))),
+      ];
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _buildSearchBar(),
+        _buildSearchBar(context),
         Expanded(
           child: ListView.builder(
+            padding: EdgeInsets.zero,
             itemCount: _chats.length,
-            itemBuilder: (context, index) {
-              return _buildChatItem(_chats[index]);
-            },
+            itemBuilder: (context, index) => _buildChatItem(context, _chats[index]),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: theme.colorScheme.background.withOpacity(0.5),
         borderRadius: BorderRadius.circular(25),
       ),
-      child: const TextField(
+      child: TextField(
         decoration: InputDecoration(
           hintText: 'Rechercher...',
-          hintStyle: TextStyle(color: AppColors.textSecondary),
+          hintStyle: TextStyle(color: theme.textTheme.bodySmall?.color?.withOpacity(0.6)),
           border: InputBorder.none,
-          prefixIcon: Icon(
-            Icons.search,
-            color: AppColors.textSecondary,
-          ),
+          prefixIcon: Icon(Icons.search, color: theme.textTheme.bodySmall?.color?.withOpacity(0.6)),
         ),
-        style: TextStyle(color: AppColors.textPrimary),
+        style: TextStyle(color: theme.textTheme.bodyLarge?.color),
       ),
     );
   }
 
-  Widget _buildChatItem(ChatItem chat) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            // Naviguer vers l'écran de chat
-            Navigator.pushNamed(context, '/chat', arguments: chat.user);
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Stack(
-                  children: [
-                    UserAvatar(
-                      imageUrl: chat.user.profileImage,
-                      name: chat.user.name,
-                      radius: 28,
-                    ),
-                    if (chat.user.isOnline)
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: OnlineIndicator(
-                          status: chat.user.status,
-                          size: 16,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            chat.user.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            _formatTime(chat.lastMessageTime),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: chat.unreadCount > 0
-                                  ? AppColors.primary
-                                  : AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              chat.lastMessage,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: AppColors.textSecondary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (chat.unreadCount > 0)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: const BoxDecoration(
-                                color: AppColors.primary,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Text(
-                                chat.unreadCount.toString(),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+  Widget _buildChatItem(BuildContext context, ChatItem chat) {
+    final theme = Theme.of(context);
+    final hasUnread = chat.unreadCount > 0;
+    
+    final String name = chat.isGroup ? chat.groupName! : chat.user!.name;
+    final String? imageUrl = chat.isGroup ? chat.groupImageUrl : chat.user!.profileImage;
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      onTap: () {
+        // --- MODIFICATION DE LA NAVIGATION ---
+        if (chat.isGroup) {
+          Navigator.of(context).push(MaterialPageRoute(
+            builder: (context) => ChatScreen(group: chat),
+          ));
+        } else {
+          Navigator.of(context).push(MaterialPageRoute(
+            builder: (context) => ChatScreen(user: chat.user!),
+          ));
+        }
+        // --- FIN DE LA MODIFICATION ---
+      },
+      leading: UserAvatar(imageUrl: imageUrl, name: name, radius: 28),
+      title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: Text(
+        '${chat.lastMessageSender.isNotEmpty ? "${chat.lastMessageSender}: " : ""}${chat.lastMessage}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: theme.textTheme.bodySmall?.color, fontWeight: hasUnread ? FontWeight.bold : FontWeight.normal),
+      ),
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(_formatTime(chat.lastMessageTime), style: TextStyle(fontSize: 12, color: hasUnread ? AppColors.primary : theme.textTheme.bodySmall?.color)),
+          if (hasUnread) ...[
+            const SizedBox(height: 4),
+            CircleAvatar(radius: 10, backgroundColor: AppColors.primary, child: Text(chat.unreadCount.toString(), style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold))),
+          ]
+        ],
       ),
     );
   }
@@ -221,29 +128,9 @@ class _ChatsTabState extends State<ChatsTab> {
   String _formatTime(DateTime time) {
     final now = DateTime.now();
     final difference = now.difference(time);
-
-    if (difference.inDays > 0) {
-      return '${difference.inDays}j';
-    } else if (difference.inHours > 0) {
-      return '${difference.inHours}h';
-    } else if (difference.inMinutes > 0) {
-      return '${difference.inMinutes}min';
-    } else {
-      return 'maintenant';
-    }
+    if (difference.inDays > 0) return '${difference.inDays}j';
+    if (difference.inHours > 0) return '${difference.inHours}h';
+    if (difference.inMinutes > 0) return '${difference.inMinutes}min';
+    return 'maintenant';
   }
-}
-
-class ChatItem {
-  final User user;
-  final String lastMessage;
-  final DateTime lastMessageTime;
-  final int unreadCount;
-
-  ChatItem({
-    required this.user,
-    required this.lastMessage,
-    required this.lastMessageTime,
-    this.unreadCount = 0,
-  });
 }

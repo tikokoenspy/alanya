@@ -1,3 +1,6 @@
+//---> PATH: lib/widgets/chat_bubble.dart
+// [REMPLACEZ L'INTÉGRALITÉ DE CE FICHIER]
+
 import 'package:flutter/material.dart';
 import '../models/message.dart';
 import '../models/user.dart';
@@ -20,6 +23,10 @@ class ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // On récupère le thème et le jeu de couleurs actuel.
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -46,7 +53,8 @@ class ChatBubble extends StatelessWidget {
                 vertical: 12,
               ),
               decoration: BoxDecoration(
-                color: isMe ? AppColors.sentMessage : AppColors.receivedMessage,
+                // On utilise les couleurs du thème.
+                color: isMe ? colorScheme.primary : colorScheme.surface,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(20),
                   topRight: const Radius.circular(20),
@@ -64,9 +72,9 @@ class ChatBubble extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildMessageContent(),
+                  _buildMessageContent(context), // On passe le context
                   const SizedBox(height: 4),
-                  _buildMessageFooter(),
+                  _buildMessageFooter(context), // On passe le context
                 ],
               ),
             ),
@@ -77,37 +85,40 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
-  Widget _buildMessageContent() {
+  // On conserve toute votre logique, on s'assure juste que les couleurs
+  // sont correctes en passant le 'context'.
+  Widget _buildMessageContent(BuildContext context) {
     switch (message.type) {
       case MessageType.text:
-        return _buildTextMessage();
+        return _buildTextMessage(context);
       case MessageType.image:
-        return _buildImageMessage();
+        return _buildImageMessage(context);
       case MessageType.video:
-        return _buildVideoMessage();
+        return _buildVideoMessage(context);
       case MessageType.audio:
-        return _buildAudioMessage();
+        return _buildAudioMessage(context);
       case MessageType.file:
-        return _buildFileMessage();
+        return _buildFileMessage(context);
       case MessageType.location:
-        return _buildLocationMessage();
+        return _buildLocationMessage(context);
       default:
-        return _buildTextMessage();
+        return _buildTextMessage(context);
     }
   }
 
-  Widget _buildTextMessage() {
+  Widget _buildTextMessage(BuildContext context) {
     return Text(
       message.content,
-      style: const TextStyle(
-        color: Colors.white,
+      style: TextStyle(
+        // Le texte est soit sur la couleur primaire, soit sur la couleur de surface.
+        color: isMe ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurface,
         fontSize: 16,
         height: 1.3,
       ),
     );
   }
 
-  Widget _buildImageMessage() {
+  Widget _buildImageMessage(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -115,12 +126,13 @@ class ChatBubble extends StatelessWidget {
           height: 200,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: Colors.grey[800],
+            // Utilise une couleur de fond subtile du thème
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
           ),
-          child: const Center(
+          child: Center(
             child: Icon(
               Icons.image,
-              color: Colors.white54,
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
               size: 48,
             ),
           ),
@@ -129,8 +141,8 @@ class ChatBubble extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             message.content,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: isMe ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurface,
               fontSize: 16,
             ),
           ),
@@ -139,7 +151,8 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
-  Widget _buildVideoMessage() {
+  Widget _buildVideoMessage(BuildContext context) {
+     final onSurfaceColor = Theme.of(context).colorScheme.onSurface;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -147,22 +160,14 @@ class ChatBubble extends StatelessWidget {
           height: 200,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: Colors.grey[800],
+            color: onSurfaceColor.withOpacity(0.1),
           ),
-          child: const Center(
+          child: Center(
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Icon(
-                  Icons.videocam,
-                  color: Colors.white54,
-                  size: 48,
-                ),
-                Icon(
-                  Icons.play_circle_fill,
-                  color: Colors.white,
-                  size: 64,
-                ),
+                Icon(Icons.videocam, color: onSurfaceColor.withOpacity(0.5), size: 48),
+                Icon(Icons.play_circle_fill, color: onSurfaceColor, size: 64),
               ],
             ),
           ),
@@ -171,8 +176,8 @@ class ChatBubble extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             message.content,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: isMe ? Theme.of(context).colorScheme.onPrimary : onSurfaceColor,
               fontSize: 16,
             ),
           ),
@@ -181,7 +186,8 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
-  Widget _buildAudioMessage() {
+  Widget _buildAudioMessage(BuildContext context) {
+    final color = isMe ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurface;
     return Container(
       padding: const EdgeInsets.all(8),
       child: Row(
@@ -190,14 +196,10 @@ class ChatBubble extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: color.withOpacity(0.2),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.play_arrow,
-              color: Colors.white,
-              size: 20,
-            ),
+            child: Icon(Icons.play_arrow, color: color, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -207,7 +209,7 @@ class ChatBubble extends StatelessWidget {
                 Container(
                   height: 2,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.3),
+                    color: color.withOpacity(0.3),
                     borderRadius: BorderRadius.circular(1),
                   ),
                   child: FractionallySizedBox(
@@ -215,20 +217,14 @@ class ChatBubble extends StatelessWidget {
                     widthFactor: 0.3,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: color,
                         borderRadius: BorderRadius.circular(1),
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  '0:15',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                  ),
-                ),
+                Text('0:15', style: TextStyle(color: color.withOpacity(0.7), fontSize: 12)),
               ],
             ),
           ),
@@ -237,7 +233,8 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
-  Widget _buildFileMessage() {
+  Widget _buildFileMessage(BuildContext context) {
+     final color = isMe ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurface;
     return Container(
       padding: const EdgeInsets.all(12),
       child: Row(
@@ -246,14 +243,10 @@ class ChatBubble extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: color.withOpacity(0.2),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(
-              Icons.insert_drive_file,
-              color: Colors.white,
-              size: 24,
-            ),
+            child: Icon(Icons.insert_drive_file, color: color, size: 24),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -261,22 +254,10 @@ class ChatBubble extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  message.content.isNotEmpty 
-                      ? message.content 
-                      : 'Document.pdf',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  message.content.isNotEmpty ? message.content : 'Document.pdf',
+                  style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.w500),
                 ),
-                const Text(
-                  '2.4 MB',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                  ),
-                ),
+                Text('2.4 MB', style: TextStyle(color: color.withOpacity(0.7), fontSize: 12)),
               ],
             ),
           ),
@@ -285,7 +266,8 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
-  Widget _buildLocationMessage() {
+  Widget _buildLocationMessage(BuildContext context) {
+    final color = isMe ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurface;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -293,63 +275,47 @@ class ChatBubble extends StatelessWidget {
           height: 150,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: Colors.grey[800],
+            color: color.withOpacity(0.1),
           ),
           child: const Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.location_on,
-                  color: Colors.red,
-                  size: 48,
-                ),
+                Icon(Icons.location_on, color: AppColors.error, size: 48),
                 SizedBox(height: 8),
-                Text(
-                  'Position partagée',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14,
-                  ),
-                ),
+                Text('Position partagée', style: TextStyle(color: AppColors.lightTextSecondary, fontSize: 14)),
               ],
             ),
           ),
         ),
         if (message.content.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text(
-            message.content,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-            ),
-          ),
+          Text(message.content, style: TextStyle(color: color, fontSize: 16)),
         ],
       ],
     );
   }
 
-  Widget _buildMessageFooter() {
+  Widget _buildMessageFooter(BuildContext context) {
+    final theme = Theme.of(context);
+    // Le texte du footer a une couleur qui dépend du fond de la bulle.
+    final textColor = (isMe ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface).withOpacity(0.7);
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         Text(
           message.getFormattedTime(),
-          style: TextStyle(
-            color: Colors.white.withOpacity(0.7),
-            fontSize: 12,
-          ),
+          style: TextStyle(color: textColor, fontSize: 12),
         ),
         if (isMe) ...[
           const SizedBox(width: 4),
           Icon(
             _getStatusIcon(),
             size: 16,
-            color: message.status == MessageStatus.read
-                ? AppColors.primary
-                : Colors.white.withOpacity(0.7),
+            // L'icône est bleu vif quand le message est lu.
+            color: message.status == MessageStatus.read ? AppColors.accent : textColor,
           ),
         ],
       ],

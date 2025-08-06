@@ -1,7 +1,13 @@
+//---> PATH: lib/widgets/user_avatar.dart
+// [REMPLACEZ L'INTÉGRALITÉ DE CE FICHIER]
+
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../utils/colors.dart';
 
+/// Un widget réutilisable pour afficher l'avatar d'un utilisateur.
+///
+/// Il gère l'affichage d'une image réseau, ou des initiales de l'utilisateur
+/// si aucune image n'est fournie.
 class UserAvatar extends StatelessWidget {
   final String? imageUrl;
   final String name;
@@ -20,19 +26,23 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Récupère les couleurs du thème actuel pour garantir la cohérence.
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+
     return Container(
       decoration: showBorder
           ? BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: borderColor ?? AppColors.primary,
+                color: borderColor ?? primaryColor,
                 width: 2,
               ),
             )
           : null,
       child: CircleAvatar(
         radius: radius,
-        backgroundColor: AppColors.primary.withOpacity(0.2),
+        backgroundColor: primaryColor.withOpacity(0.1),
         backgroundImage: imageUrl != null && imageUrl!.isNotEmpty
             ? CachedNetworkImageProvider(imageUrl!)
             : null,
@@ -42,7 +52,7 @@ class UserAvatar extends StatelessWidget {
                 style: TextStyle(
                   fontSize: radius * 0.6,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
+                  color: primaryColor,
                 ),
               )
             : null,
@@ -50,8 +60,9 @@ class UserAvatar extends StatelessWidget {
     );
   }
 
+  /// Une fonction utilitaire pour extraire les initiales d'un nom.
   String _getInitials(String name) {
-    final parts = name.trim().split(' ');
+    final parts = name.trim().split(' ').where((part) => part.isNotEmpty).toList();
     if (parts.length >= 2) {
       return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
     } else if (parts.isNotEmpty) {
