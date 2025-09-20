@@ -1,14 +1,22 @@
+# Utilise la dernière image stable de Flutter fournie par Cirrus Labs
+image: ghcr.io/cirruslabs/flutter:stable
+
 stages:
   - build
+  - test # Ajout d'une étape de test pour l'exemple
 
-build_release:
+build_android:
   stage: build
-  image: subosito/flutter-action:stable
   script:
+    - flutter --version # Affiche la version de Flutter pour vérification
     - flutter pub get
-    - flutter build apk --release
+    - flutter build apk
   artifacts:
     paths:
       - build/app/outputs/flutter-apk/app-release.apk
-    expire_in: 1 week
 
+run_tests:
+  stage: test
+  script:
+    - flutter --version
+    - flutter test
