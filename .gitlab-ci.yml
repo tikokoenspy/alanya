@@ -1,52 +1,14 @@
 stages:
   - build
 
-# Variables globales
-variables:
-  FLUTTER_CHANNEL: "stable"
-  PATH: "$PATH:/flutter/bin"
-
-# Job commun pour Flutter
-.before_script_common: &before_script_common
-  before_script:
-    # Vérifier Flutter et Dart
-    - flutter --version
-    - flutter doctor -v
-    - flutter pub get
-
-# Build Release APK
 build_release:
   stage: build
   image: subosito/flutter-action:stable
-  <<: *before_script_common
   script:
+    - flutter pub get
     - flutter build apk --release
   artifacts:
     paths:
       - build/app/outputs/flutter-apk/app-release.apk
-    expire_in: 1 week
-
-# Build Debug APK
-build_debug:
-  stage: build
-  image: subosito/flutter-action:stable
-  <<: *before_script_common
-  script:
-    - flutter build apk --debug --no-tree-shake-icons
-  artifacts:
-    paths:
-      - build/app/outputs/flutter-apk/app-debug.apk
-    expire_in: 1 week
-
-# Build Profile APK
-build_profile:
-  stage: build
-  image: subosito/flutter-action:stable
-  <<: *before_script_common
-  script:
-    - flutter build apk --profile
-  artifacts:
-    paths:
-      - build/app/outputs/flutter-apk/app-profile.apk
     expire_in: 1 week
 
