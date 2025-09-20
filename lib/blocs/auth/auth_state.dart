@@ -1,13 +1,22 @@
+// lib/blocs/auth/auth_state.dart
 part of 'auth_bloc.dart';
+
 enum AuthStatusValue { unknown, authenticated, unauthenticated }
+
 class AuthState extends Equatable {
   final AuthStatusValue status;
   final User? user;
-  final bool isNewUser;
-  const AuthState({this.status = AuthStatusValue.unknown, this.user, this.isNewUser = false});
+
+  const AuthState({this.status = AuthStatusValue.unknown, this.user});
+
   const AuthState.unknown() : this();
-  const AuthState.authenticated(User user, {bool isNewUser = false}) : this(status: AuthStatusValue.authenticated, user: user, isNewUser: isNewUser);
-  const AuthState.unauthenticated() : this(status: AuthStatusValue.unauthenticated);
+
+  const AuthState.authenticated(User user)
+      : this(status: AuthStatusValue.authenticated, user: user);
+
+  const AuthState.unauthenticated()
+      : this(status: AuthStatusValue.unauthenticated, user: null);
+
   @override
-  List<Object?> get props => [status, user, isNewUser];
+  List<Object?> get props => [status, user];
 }
