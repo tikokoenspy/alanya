@@ -1,30 +1,13 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+// test/widget_test.dart
+import 'package:alanaya/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:alanaya/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('App starts without crashing', (WidgetTester tester) async {
+    // On construit l'application. Cette version de AlanyaApp ne prend plus d'arguments.
     await tester.pumpWidget(const AlanyaApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // On vérifie simplement qu'un élément de l'UI initiale (HomeScreen) est présent.
+    expect(find.text('Chats'), findsOneWidget);
   });
 }

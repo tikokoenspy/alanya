@@ -1,11 +1,7 @@
 
 import 'package:flutter/material.dart';
-import '../../models/user.dart';
 import '../../widgets/user_avatar.dart';
-import 'chat_screen.dart'; // On réutilise des widgets de l'écran de chat individuel
-
-// On importe le modèle ChatItem depuis chats_tab pour obtenir les infos du groupe
-import '../home/chats_tab.dart'; 
+import '../../models/chat_item.dart'; 
 
 /// L'écran de conversation pour un groupe.
 class GroupChatScreen extends StatefulWidget {

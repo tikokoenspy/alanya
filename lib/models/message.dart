@@ -1,142 +1,82 @@
-class Message {
+// lib/models/message.dart
+import 'package:equatable/equatable.dart';
+
+class Message extends Equatable {
   final String id;
   final String senderId;
+  final String? recipientId;
   final String content;
   final DateTime timestamp;
   final MessageType type;
   final MessageStatus status;
-  final String? replyToId;
-  final List<String>? attachments;
-  final Map<String, dynamic>? metadata;
+  final List<String>? attachments; // AJOUTÉ : Pour gérer les pièces jointes (images, etc.)
 
   const Message({
     required this.id,
     required this.senderId,
+    this.recipientId,
     required this.content,
     required this.timestamp,
-    required this.type,
-    required this.status,
-    this.replyToId,
-    this.attachments,
-    this.metadata,
+    this.type = MessageType.text,
+    this.status = MessageStatus.sent,
+    this.attachments, // AJOUTÉ : Le paramètre dans le constructeur
   });
 
-  Message copyWith({
-    String? id,
-    String? senderId,
-    String? content,
-    DateTime? timestamp,
-    MessageType? type,
-    MessageStatus? status,
-    String? replyToId,
-    List<String>? attachments,
-    Map<String, dynamic>? metadata,
-  }) {
+  @override
+  // AJOUTÉ : 'attachments' ajouté aux props pour une comparaison correcte
+  List<Object?> get props => [id, attachments, status];
+
+  factory Message.fromJson(Map<String, dynamic> json) {
     return Message(
-      id: id ?? this.id,
-      senderId: senderId ?? this.senderId,
-      content: content ?? this.content,
-      timestamp: timestamp ?? this.timestamp,
-      type: type ?? this.type,
-      status: status ?? this.status,
-      replyToId: replyToId ?? this.replyToId,
-      attachments: attachments ?? this.attachments,
-      metadata: metadata ?? this.metadata,
+      id: json['id'],
+      senderId: json['senderId'],
+      recipientId: json['recipientId'],
+      content: json['content'] ?? '',
+      timestamp: DateTime.parse(json['timestamp']),
+      type: MessageType.values.byName(json['type'] ?? 'text'),
+      status: MessageStatus.values.byName(json['status'] ?? 'sent'),
+      // AJOUTÉ : Logique pour lire les pièces jointes depuis le JSON
+      attachments: json['attachments'] != null ? List<String>.from(json['attachments']) : null,
     );
   }
 
+  // AJOUTÉ : La méthode toJson pour convertir l'objet en Map (pour l'envoyer au serveur)
   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'senderId': senderId,
+      'recipientId': recipientId,
       'content': content,
       'timestamp': timestamp.toIso8601String(),
-      'type': type.name,
+      'type': type.name, // .name est plus sûr que .toString()
       'status': status.name,
-      'replyToId': replyToId,
       'attachments': attachments,
-      'metadata': metadata,
     };
   }
 
-  factory Message.fromJson(Map<String, dynamic> json) {
+  // AJOUTÉ : La méthode copyWith pour créer une copie modifiée de l'objet
+  Message copyWith({
+    String? id,
+    String? senderId,
+    String? recipientId,
+    String? content,
+    DateTime? timestamp,
+    MessageType? type,
+    MessageStatus? status,
+    List<String>? attachments,
+  }) {
     return Message(
-      id: json['id'] as String,
-      senderId: json['senderId'] as String,
-      content: json['content'] as String,
-      timestamp: DateTime.parse(json['timestamp'] as String),
-      type: MessageType.values.firstWhere(
-        (type) => type.name == json['type'],
-        orElse: () => MessageType.text,
-      ),
-      status: MessageStatus.values.firstWhere(
-        (status) => status.name == json['status'],
-        orElse: () => MessageStatus.sent,
-      ),
-      replyToId: json['replyToId'] as String?,
-      attachments: (json['attachments'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList(),
-      metadata: json['metadata'] as Map<String, dynamic>?,
+      id: id ?? this.id,
+      senderId: senderId ?? this.senderId,
+      recipientId: recipientId ?? this.recipientId,
+      content: content ?? this.content,
+      timestamp: timestamp ?? this.timestamp,
+      type: type ?? this.type,
+      status: status ?? this.status,
+      attachments: attachments ?? this.attachments,
     );
   }
-
-  bool get isText => type == MessageType.text;
-  bool get isImage => type == MessageType.image;
-  bool get isVideo => type == MessageType.video;
-  bool get isAudio => type == MessageType.audio;
-  bool get isFile => type == MessageType.file;
-  bool get isLocation => type == MessageType.location;
-
-  bool get hasAttachments => attachments != null && attachments!.isNotEmpty;
-
-  String getFormattedTime() {
-    final now = DateTime.now();
-    final difference = now.difference(timestamp);
-
-    if (difference.inDays > 0) {
-      return '${timestamp.day}/${timestamp.month}/${timestamp.year}';
-    } else if (difference.inHours > 0) {
-      return '${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}';
-    } else if (difference.inMinutes > 0) {
-      return 'Il y a ${difference.inMinutes} min';
-    } else {
-      return 'À l\'instant';
-    }
-  }
-
-  String getStatusIcon() {
-    switch (status) {
-      case MessageStatus.sending:
-        return '⏳';
-      case MessageStatus.sent:
-        return '✓';
-      case MessageStatus.delivered:
-        return '✓✓';
-      case MessageStatus.read:
-        return '✓✓';
-      case MessageStatus.failed:
-        return '❌';
-    }
-  }
 }
 
-enum MessageType {
-  text,
-  image,
-  video,
-  audio,
-  file,
-  location,
-  contact,
-  sticker,
-  gif,
-}
-
-enum MessageStatus {
-  sending,
-  sent,
-  delivered,
-  read,
-  failed,
-}
+enum MessageType { text, image, video }
+enum MessageStatus { sending, sent, delivered, read, failed }

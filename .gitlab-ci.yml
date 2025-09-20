@@ -1,0 +1,43 @@
+stages:
+  - build
+
+variables:
+  ANDROID_SDK_ROOT: "/sdk"
+  ANDROID_HOME: "/sdk"
+
+before_script:
+  - export PATH="$PATH:/flutter/bin"
+  - flutter --version
+
+build_debug:
+  image: cirrusci/flutter:3.24.3
+  stage: build
+  script:
+    - flutter pub get
+    - flutter build apk --debug --no-tree-shake-icons
+  artifacts:
+    paths:
+      - build/app/outputs/flutter-apk/app-debug.apk
+    expire_in: 1 week
+
+build_profile:
+  image: cirrusci/flutter:3.24.3
+  stage: build
+  script:
+    - flutter pub get
+    - flutter build apk --profile --no-tree-shake-icons
+  artifacts:
+    paths:
+      - build/app/outputs/flutter-apk/app-profile.apk
+    expire_in: 1 week
+
+build_release:
+  image: cirrusci/flutter:3.24.3
+  stage: build
+  script:
+    - flutter pub get
+    - flutter build apk --release --no-tree-shake-icons
+  artifacts:
+    paths:
+      - build/app/outputs/flutter-apk/app-release.apk
+    expire_in: 1 week
