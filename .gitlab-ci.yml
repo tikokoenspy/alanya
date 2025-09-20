@@ -1,17 +1,38 @@
 stages:
   - build
 
+# Variables globales
 variables:
-  ANDROID_SDK_ROOT: "/sdk"
-  ANDROID_HOME: "/sdk"
+  FLUTTER_VERSION: "3.7.0-stable"
+  PATH: "$PATH:$CI_PROJECT_DIR/flutter/bin"
 
-before_script:
-  - export PATH="$PATH:/flutter/bin"
-  - flutter --version
+# Job commun pour préparer Flutter
+.before_script_common: &before_script_common
+  before_script:
+    - apt-get update && apt-get install -y wget unzip xz-utils git curl
+    - wget https://storage.googleapis.com/download.flutter.io/flutter_linux_${FLUTTER_VERSION}.tar.xz
+    - tar xf flutter_linux_${FLUTTER_VERSION}.tar.xz
+    - export PATH="$PATH:`pwd`/flutter/bin"
+    - flutter doctor
 
-build_debug:
-  image: ghcr.io/cirruslabs/flutter:3.35.4
+# Build Release APK
+build_release:
   stage: build
+  image: dart:stable
+  <<: *before_script_common
+  script:
+    - flutter pub get
+    - flutter build apk --release
+  artifacts:
+    paths:
+      - build/app/outputs/flutter-apk/app-release.apk
+    expire_in: 1 week
+
+# Build Debug APK
+build_debug:
+  stage: build
+  image: dart:stable
+  <<: *before_script_common
   script:
     - flutter pub get
     - flutter build apk --debug --no-tree-shake-icons
@@ -20,24 +41,16 @@ build_debug:
       - build/app/outputs/flutter-apk/app-debug.apk
     expire_in: 1 week
 
+# Build Profile APK
 build_profile:
-  image: cirrusci/flutter:3.35.2
   stage: build
+  image: dart:stable
+  <<: *before_script_common
   script:
     - flutter pub get
-    - flutter build apk --profile --no-tree-shake-icons
+    - flutter build apk --profile
   artifacts:
     paths:
       - build/app/outputs/flutter-apk/app-profile.apk
     expire_in: 1 week
 
-build_release:
-  image: cirrusci/flutter:beta
-  stage: build
-  script:
-    - flutter pub get
-    - flutter build apk --release --no-tree-shake-icons
-  artifacts:
-    paths:
-      - build/app/outputs/flutter-apk/app-release.apk
-    expire_in: 1 week
