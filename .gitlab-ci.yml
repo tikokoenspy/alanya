@@ -21,7 +21,7 @@ build_debug:
     expire_in: 1 week
 
 build_profile:
-  image: cirrusci/flutter:stable
+  image: cirrusci/flutter:3.35.2
   stage: build
   script:
     - flutter pub get
