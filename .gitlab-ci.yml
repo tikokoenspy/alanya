@@ -21,7 +21,7 @@ build_debug:
     expire_in: 1 week
 
 build_profile:
-  image: cirrusci/flutter:3.24.3
+  image: cirrusci/flutter:beta
   stage: build
   script:
     - flutter pub get
@@ -32,7 +32,7 @@ build_profile:
     expire_in: 1 week
 
 build_release:
-  image: cirrusci/flutter:3.24.3
+  image: cirrusci/flutter:beta
   stage: build
   script:
     - flutter pub get
