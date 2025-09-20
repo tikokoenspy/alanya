@@ -10,7 +10,7 @@ before_script:
   - flutter --version
 
 build_debug:
-  image: cirrusci/flutter:3.24.3
+  image: cirrusci/flutter:stable
   stage: build
   script:
     - flutter pub get
